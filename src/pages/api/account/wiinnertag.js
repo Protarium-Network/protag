@@ -3,9 +3,7 @@ import { ncWithSession } from '@/lib/routing';
 import ENV from '@/lib/constants/environmentVariables';
 import logger from '@/lib/logger';
 import { getRandKeyByUsername } from '@/lib/utils/databaseUtils';
-
-const createTagXML = (key) =>
-  `<?xml version="1.0" encoding="UTF-8"?><Tag URL="${ENV.BASE_URL.replace('https:', 'http:')}/wii?game={ID6}&amp;key={KEY}" Key="${key}"/>`;
+import { createTagXML } from '@/lib/utils/wiiFiles';
 
 async function wiinnertag(request, response) {
   const username = request.session?.username;

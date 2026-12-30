@@ -9,6 +9,7 @@ import {
   getWiiGameName,
   getWiiUGameIdByNameAndRegion,
   getWiiUGameName,
+  resolveWiiGameId,
   updateRiiTag,
 } from '@/lib/utils/riitagUtils';
 import { DATA } from '@/lib/constants/filePaths';
@@ -27,9 +28,10 @@ const limiter = rateLimit({
  * Cemu: /wiiu?key=dev&origin=Cemu&gameTID=SUPER%20MARIO%203D%20WORLD
  * Wii U: /wiiu?key=dev&gameTID=00050000101C9500
  * Wii U with VC Inject: /wiiu?key=dev&game=0005000252535050
+ * Any other title that starts a Wii or GameCube game: /wiiu?key=dev&game=0005000212345678&wii=RSPP
  */
 async function addWiiUGame(request, response) {
-  const { key, origin, game } = request.query;
+  const { key, origin, game, wii } = request.query;
   let gameTID = isBlank(request.query.gameTID) ? game : request.query.gameTID;
 
   if (isBlank(key) || isBlank(gameTID) || gameTID.length > 255) {
@@ -83,6 +85,11 @@ async function addWiiUGame(request, response) {
       await fs.promises.readFile(path.resolve(DATA.IDS, 'wiiVC.json'), 'utf8')
     );
     id6 = wiiVCIds[gameTID];
+    if (!id6 && /^[\da-z]{4}$/i.test(wii ?? '')) {
+      const wiiId = await resolveWiiGameId(wii);
+      // Not every title that has something there is a game
+      id6 = (await getWiiGameName(wiiId)) ? wiiId : null;
+    }
     if (!id6) {
       return response
         .status(HTTP_CODE.BAD_REQUEST)

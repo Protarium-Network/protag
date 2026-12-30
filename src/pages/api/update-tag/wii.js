@@ -3,7 +3,12 @@ import rateLimit from '@/lib/rate-limit';
 import ENV from '@/lib/constants/environmentVariables';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
 import { isBlank } from '@/lib/utils/utils';
-import { getWiiGameName, updateRiiTag } from '@/lib/utils/riitagUtils';
+import {
+  getWiiGameName,
+  isAlreadyAdded,
+  resolveWiiGameId,
+  updateRiiTag,
+} from '@/lib/utils/riitagUtils';
 import CONSOLE from '@/lib/constants/console';
 import logger from '@/lib/logger';
 import { makeBanner } from '@/lib/riitag/banner';
@@ -16,12 +21,18 @@ const limiter = rateLimit({
 
 /* Endpoint example:
  * /wii?key=dev&game=RSBP01
+ * From a Wii, after playing (seconds since the start): /wii?key=dev&game=RSBP01&started=1800
  */
 async function addWiiGame(request, response) {
-  const { key } = request.query;
-  const { game } = request.query;
+  const { key, started } = request.query;
+  let { game } = request.query;
 
-  if (isBlank(key) || isBlank(game) || !/^[\da-z]{4,6}$/i.test(game)) {
+  if (
+    isBlank(key) ||
+    isBlank(game) ||
+    !/^[\da-z]{4,6}$/i.test(game) ||
+    (started !== undefined && !/^\d{1,9}$/.test(started))
+  ) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .json({ error: 'Invalid data' });
@@ -43,10 +54,18 @@ async function addWiiGame(request, response) {
     });
   }
 
+  game = await resolveWiiGameId(game);
   const gameName = await getWiiGameName(game);
   logger.info({ game, gameName }, 'Wii update request');
 
   try {
+    if (
+      started !== undefined &&
+      (await isAlreadyAdded(user, game, CONSOLE.WII, Number(started)))
+    ) {
+      return response.status(HTTP_CODE.OK).send();
+    }
+
     const updatedUser = await updateRiiTag(user, game, gameName, CONSOLE.WII);
     makeBanner(updatedUser);
   } catch (error) {

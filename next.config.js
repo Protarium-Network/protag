@@ -59,6 +59,10 @@ const nextConfig = {
         source: '/Wiinnertag.xml',
         destination: '/api/account/wiinnertag',
       },
+      {
+        source: '/protag-wii.zip',
+        destination: '/api/account/wii-files',
+      },
     ];
   },
 };

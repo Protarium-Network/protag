@@ -50,9 +50,13 @@ function PrivateKeyCard({ randkey }) {
         <PrivateKey randkey={key} toggleModal={toggleModal} />
         <hr />
         <i>
-          You can also{' '}
+          For a Wii,{' '}
+          <a rel="external" href="/protag-wii.zip" download="protag-wii.zip">
+            download your Wii files
+          </a>{' '}
+          and extract them to the SD card. Only need the key file?{' '}
           <a rel="external" href="/Wiinnertag.xml" download="Wiinnertag.xml">
-            download your Wiinnertag.xml
+            Wiinnertag.xml
           </a>
           .
         </i>

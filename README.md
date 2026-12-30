@@ -27,11 +27,25 @@ The Wii channel download also needs [Sharpii](https://github.com/TheShadowEevee/
 
 | Address | Parameters |
 | --- | --- |
-| `/wii` | `key`, `game` (ID, such as `RMCP01`) |
-| `/wiiu` | `key`, `game` (title ID), or `origin=Cemu` and `gameTID` (name) |
+| `/wii` | `key`, `game` (ID, such as `RMCP01`), optional `started` (seconds since the game started, when it is sent afterwards) |
+| `/wiiu` | `key`, `game` (title ID), optional `wii` (first four characters of the Wii or GameCube game in it), or `origin=Cemu` and `gameTID` (name) |
 | `/3ds`, `/switch` | `key`, `gameName` |
 
 A Discord bot can add games without knowing the players' keys. It sends `bot.<Discord ID>.<signature>` as the key, where the signature is the hex HMAC-SHA256 of the Discord ID with `BOT_SECRET`.
+
+## Wii
+
+RiftWii, USB Loader GX and WiiFlow add games themselves with the player's key. For discs and channels from the Wii Menu there is ProTag Wii, in `wii/`. Priiloader starts it when the player is back at the Wii Menu. It reads the ID in the play record that the Wii Menu keeps for the message board, sends it, and opens the Wii Menu. Without internet the game waits on the SD card for the next time. A game that a USB loader already added is not counted twice.
+
+`/protag-wii.zip` gives a signed-in player everything for the SD card, with their key filled in.
+
+Build it with [devkitPPC and libogc](https://devkitpro.org/wiki/Getting_Started):
+
+```sh
+make -C wii                        # makes wii/boot.dol
+make -C wii test                   # tests on the computer
+cp wii/boot.dol data/wii/boot.dol  # the one the site gives to players
+```
 
 ## Credits and licence
 

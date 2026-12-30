@@ -34,4 +34,5 @@ export const DATA = Object.freeze({
   IDS: path.resolve(DATA_PATH, 'ids'),
   OVERLAYS: path.resolve(DATA_PATH, 'overlays'),
   WADS: path.resolve(DATA_PATH, 'wads'),
+  WII: path.resolve(DATA_PATH, 'wii'),
 });
