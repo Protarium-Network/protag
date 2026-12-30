@@ -6,12 +6,15 @@ import { DATA } from '@/lib/constants/filePaths';
 import { exists } from '@/lib/utils/fileUtils';
 import { getSwitchGameIds, getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
-const removePunctuation = key => key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
+const removePunctuation = (key) =>
+  key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
 
 function findSimilarKeys(targetKey, keys) {
-  const targetKeyWithoutPunctuation = removePunctuation(targetKey.toLowerCase());
+  const targetKeyWithoutPunctuation = removePunctuation(
+    targetKey.toLowerCase()
+  );
 
-  return keys.filter(key => {
+  return keys.filter((key) => {
     const keyWithoutPunctuation = removePunctuation(key.toLowerCase());
     return keyWithoutPunctuation === targetKeyWithoutPunctuation;
   });
@@ -45,6 +48,38 @@ export async function getGameNameFromTitlesTxt(txtname, gameId) {
 
 export async function getWiiGameName(gameId) {
   return getGameNameFromTitlesTxt('wiitdb.txt', gameId);
+}
+
+// The full ID for the first four characters of a disc. WiiWare stays the same.
+async function getWiiDiscId(id4) {
+  const discIds = JSON.parse(
+    await fs.promises.readFile(path.resolve(DATA.IDS, 'wiiVC.json'), 'utf8')
+  );
+  const hex = Buffer.from(id4).toString('hex').toUpperCase();
+  return discIds[`00050002${hex}`];
+}
+
+// Discs have six characters (RMCP01), WiiWare and Virtual Console four (WRUE).
+// Consoles don't always send it like that: Wii U injects only know the first four of a
+// disc, and the Wii Menu may add two to a channel. Covers need the right one.
+export async function resolveWiiGameId(gameId) {
+  gameId = gameId.toUpperCase();
+  const id4 = gameId.slice(0, 4);
+
+  if (gameId.length === 6) {
+    if (await getWiiGameName(gameId)) {
+      return gameId;
+    }
+    const knownId = (await getWiiDiscId(id4)) ?? id4;
+    const isChannel =
+      knownId === id4 && Boolean(await getWiiGameName(`${id4} `));
+    // An unknown disc, such as a mod, keeps its own ID
+    return isChannel ? id4 : gameId;
+  }
+
+  // A few channels share their ID with a disc, such as the Mario Kart Channel (RMCP).
+  // The disc is the one people play.
+  return (await getWiiDiscId(id4)) ?? gameId;
 }
 
 export async function getSwitchGameName(gameId) {
@@ -126,10 +161,17 @@ export async function get3DSGameIdByNameAndRegion(gameName, region) {
 
     if (!foundIds) {
       const threeds_ids1 = JSON.parse(
-        await fs.promises.readFile(path.resolve(DATA.IDS, '3dstdb.json'), 'utf8')
+        await fs.promises.readFile(
+          path.resolve(DATA.IDS, '3dstdb.json'),
+          'utf8'
+        )
       );
 
-      foundIds = getSimilarKeys(threeds_ids1, gameName, Object.keys(threeds_ids1));
+      foundIds = getSimilarKeys(
+        threeds_ids1,
+        gameName,
+        Object.keys(threeds_ids1)
+      );
 
       if (!foundIds) {
         return null;
@@ -220,6 +262,27 @@ export async function getWiiUGameIdByNameAndRegion(gameName, region) {
 
   // USA and Fallback
   return gameRegions.USA ?? null;
+}
+
+// A Wii tells which game it ran after the fact, and how many seconds ago it started.
+// A USB loader may have added the same game already, right before it started.
+const LOADER_START_TIME = 120; // seconds
+
+export async function isAlreadyAdded(user, gameId, gameConsole, startedAgo) {
+  const entry = await prisma.playlog.findFirst({
+    where: {
+      user_id: user.id,
+      played_on: {
+        gte: new Date(Date.now() - (startedAgo + LOADER_START_TIME) * 1000),
+      },
+      game: {
+        game_id: gameId,
+        console: gameConsole,
+      },
+    },
+    select: { playlog_id: true },
+  });
+  return entry !== null;
 }
 
 export async function updateRiiTag(user, gameId, gameName, gameConsole) {

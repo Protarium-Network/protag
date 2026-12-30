@@ -140,26 +140,50 @@ function IndexPage({ userCount, playCount, randomUsers }) {
               </Tab>
               <Tab eventKey="wii" title="Wii">
                 <p>
-                  <strong>USB Loader GX:</strong> turn on Wiinnertag in Settings,
-                  Features. Download <code>Wiinnertag.xml</code> from your{' '}
-                  {KEY_LINK} and put it in <code>apps/usbloader_gx</code>.
+                  Download your Wii files from your {KEY_LINK} and extract them
+                  to the SD card. Then do the part for the way you play. On a
+                  Wii U in Wii mode it works the same.
+                </p>
+                <p>
+                  <strong>Discs and channels from the Wii Menu:</strong> you
+                  need{' '}
+                  <a href="https://wii.hacks.guide/priiloader">Priiloader</a>{' '}
+                  0.10 or newer. It opens by itself after you install it, and
+                  later when you hold Reset while the Wii starts. Open
+                  Load/Install File, select ProTag Wii and press A. In Settings,
+                  set Return to to Installed File and leave Autoboot on System
+                  Menu. Your tag changes when you go back to the Wii Menu.
+                </p>
+                <p>
+                  <strong>RiftWii:</strong> nothing to set, for discs, USB, SD
+                  and channels. Leave Settings, Online, Downloads on.
+                </p>
+                <p>
+                  <strong>USB Loader GX:</strong> turn on Wiinnertag in
+                  Settings, Features.
                 </p>
                 <p>
                   <strong>WiiFlow:</strong> set these lines in{' '}
-                  <code>apps/wiiflow/wiiflow.ini</code>, with the key from your{' '}
-                  {KEY_LINK}:
+                  <code>apps/wiiflow/wiiflow_lite.ini</code>, with the key from
+                  your {KEY_LINK}:
                 </p>
                 <p>
                   <code>
+                    [GAMERCARD]
+                    <br />
                     gamercards_enable=yes
                     <br />
                     gamercards=wiinnertag
                     <br />
-                    wiinnertag_url={ENV.BASE_URL.replace('https:', 'http:')}/wii?game={'{ID6}'}&amp;key=
+                    wiinnertag_url={ENV.BASE_URL.replace('https:', 'http:')}
+                    /wii?game={'{ID6}'}&amp;key=
                     {'{KEY}'}
                     <br />
                     wiinnertag_key=your key
                   </code>
+                </p>
+                <p>
+                  Wii and GameCube games on the Wii U Menu use the Wii U plugin.
                 </p>
               </Tab>
               <Tab eventKey="discord" title="3DS, Switch, emulators">
