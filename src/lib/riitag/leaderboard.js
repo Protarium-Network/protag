@@ -2,19 +2,8 @@ import prisma from '@/lib/db';
 
 export async function getGameLeaderboard(page, limit) {
   return prisma.$transaction([
-    prisma.game.count({
-      where: {
-        playcount: {
-          gt: 1,
-        },
-      },
-    }),
+    prisma.game.count(),
     prisma.game.findMany({
-      where: {
-        playcount: {
-          gt: 1,
-        },
-      },
       take: limit,
       skip: limit * (page - 1),
       orderBy: {
@@ -31,18 +20,12 @@ export async function getGameLeaderboardSearch(page, limit, search) {
         name: {
           contains: search,
         },
-        playcount: {
-          gt: 1,
-        },
       },
     }),
     prisma.game.findMany({
       where: {
         name: {
           contains: search,
-        },
-        playcount: {
-          gt: 1,
         },
       },
       take: limit,

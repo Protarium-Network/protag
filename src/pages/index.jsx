@@ -28,8 +28,7 @@ export async function getServerSideProps() {
   const randomUsers = await prisma.$queryRaw`
       SELECT user.username, user.name_on_riitag, user.updated_at
       FROM user
-      WHERE user.coins > 5
-      ORDER BY RAND()
+      ORDER BY user.coins > 0 DESC, RAND()
       LIMIT 5
   `;
 
