@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import logger from '@/lib/logger';
@@ -11,10 +12,14 @@ export async function saveFile(filepath, file) {
     await fs.promises.mkdir(path.dirname(filepath), { recursive: true });
   }
 
+  // Written next to it and then renamed, so nobody reads half a file
+  const temporary = `${filepath}.${randomUUID()}.tmp`;
   try {
-    await fs.promises.writeFile(filepath, file);
+    await fs.promises.writeFile(temporary, file);
+    await fs.promises.rename(temporary, filepath);
     logger.info('File saved successfully');
   } catch (error) {
-    logger.error('Error saving the file:', error);
+    await fs.promises.rm(temporary, { force: true });
+    logger.error(error, 'Error saving the file');
   }
 }
