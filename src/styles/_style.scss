@@ -1,0 +1,217 @@
+// Follows the light/dark setting of the device, like rpc.protarium.online
+:root {
+  color-scheme: light dark;
+  --pt-base: #fff;
+  --pt-raised: #f6f3f3;
+  --pt-line: #e6dfdf;
+  --pt-text: #241a1a;
+  --pt-muted: #6b5c5c;
+  --pt-accent: #c42f2f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pt-base: #1b1515;
+    --pt-raised: #272020;
+    --pt-line: #3b3131;
+    --pt-text: #f7f1f1;
+    --pt-muted: #b8a8a8;
+    --pt-accent: #ff8a8a;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--pt-base);
+  color: var(--pt-text);
+}
+
+#__next {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  isolation: isolate;
+}
+
+a:not(.btn, .nav-link, .navbar-brand, .dropdown-item, .text-reset) {
+  color: var(--pt-accent);
+}
+
+.text-muted {
+  color: var(--pt-muted) !important;
+}
+
+hr {
+  border-color: var(--pt-line);
+  opacity: 1;
+}
+
+// Navbar and hero form one red block
+.navbar.bg-brand {
+  --bs-navbar-color: #fff;
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+}
+
+.navbar .nav-link.active {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.bg-brand {
+  background-color: $brand;
+  color: #fff;
+}
+
+.hero {
+  h1 {
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-weight: 800;
+  }
+
+  .hero-logo {
+    height: 14rem;
+  }
+
+  .hero-tag {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .lead {
+    max-width: 28rem;
+    font-weight: 500;
+  }
+
+  small a:not(.btn) {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+
+.btn-white {
+  --bs-btn-bg: #fff;
+  --bs-btn-color: #241a1a;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-bg: #f6f3f3;
+  --bs-btn-hover-color: #241a1a;
+  --bs-btn-hover-border-color: #f6f3f3;
+  --bs-btn-active-bg: #e6dfdf;
+  --bs-btn-active-color: #241a1a;
+  --bs-btn-focus-shadow-rgb: 255, 255, 255;
+  font-weight: 600;
+}
+
+.btn-outline-light {
+  --bs-btn-color: var(--pt-text);
+  --bs-btn-border-color: var(--pt-line);
+}
+
+.steps li {
+  margin-bottom: 0.75rem;
+
+  &::marker {
+    color: var(--pt-accent);
+    font-weight: 700;
+  }
+}
+
+code {
+  color: var(--pt-accent);
+  overflow-wrap: anywhere;
+}
+
+.card {
+  --bs-card-bg: var(--pt-raised);
+  --bs-card-cap-bg: transparent;
+  --bs-card-color: var(--pt-text);
+  --bs-card-border-color: var(--pt-line);
+}
+
+.accordion {
+  --bs-accordion-bg: var(--pt-base);
+  --bs-accordion-color: var(--pt-text);
+  --bs-accordion-border-color: var(--pt-line);
+  --bs-accordion-btn-color: var(--pt-text);
+  --bs-accordion-active-bg: var(--pt-raised);
+  --bs-accordion-active-color: var(--pt-text);
+
+  .accordion-button {
+    font-weight: 600;
+
+    // Plain chevron in the text colour instead of Bootstrap's fixed-colour image
+    &::after,
+    &:not(.collapsed)::after {
+      background: currentcolor;
+      mask: var(--bs-accordion-btn-icon) center / contain no-repeat;
+      -webkit-mask: var(--bs-accordion-btn-icon) center / contain no-repeat;
+    }
+  }
+}
+
+.modal {
+  --bs-modal-bg: var(--pt-base);
+  --bs-modal-color: var(--pt-text);
+  --bs-modal-header-border-color: var(--pt-line);
+  --bs-modal-footer-border-color: var(--pt-line);
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--pt-raised);
+  --bs-dropdown-color: var(--pt-text);
+  --bs-dropdown-link-color: var(--pt-text);
+  --bs-dropdown-link-hover-color: var(--pt-text);
+  --bs-dropdown-link-hover-bg: var(--pt-line);
+  --bs-dropdown-border-color: var(--pt-line);
+  --bs-dropdown-divider-bg: var(--pt-line);
+}
+
+.pagination {
+  --bs-pagination-bg: var(--pt-base);
+  --bs-pagination-color: var(--pt-accent);
+  --bs-pagination-border-color: var(--pt-line);
+  --bs-pagination-hover-bg: var(--pt-raised);
+  --bs-pagination-hover-color: var(--pt-accent);
+  --bs-pagination-hover-border-color: var(--pt-line);
+  --bs-pagination-disabled-bg: var(--pt-base);
+  --bs-pagination-disabled-color: var(--pt-muted);
+  --bs-pagination-disabled-border-color: var(--pt-line);
+  flex-wrap: wrap;
+}
+
+.nav-pills {
+  --bs-nav-link-color: var(--pt-text);
+  --bs-nav-link-hover-color: var(--pt-accent);
+}
+
+.form-control,
+.form-select,
+.form-check-input:not(:checked) {
+  &,
+  &:focus,
+  &:disabled {
+    background-color: var(--pt-base);
+    border-color: var(--pt-line);
+    color: var(--pt-text);
+  }
+
+  &::placeholder {
+    color: var(--pt-muted);
+  }
+}
+
+.site-footer {
+  background-color: var(--pt-raised);
+  border-top: 1px solid var(--pt-line);
+  font-size: 0.875rem;
+}
+
+.carousel-caption {
+  position: relative;
+  left: 0;
+  top: 0;
+  color: inherit;
+}

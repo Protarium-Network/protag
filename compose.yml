@@ -1,0 +1,38 @@
+name: protag
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: protag
+      MARIADB_USER: protag
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+  web:
+    build:
+      context: .
+      args:
+        BASE_URL: ${BASE_URL:?}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:${PORT:-3000}:3000"]
+    mem_limit: 1g
+    environment:
+      DATABASE_URL: mysql://protag:${DB_PASSWORD:?}@db:3306/protag
+      IRON_SECRET: ${IRON_SECRET:?}
+      BOT_SECRET: ${BOT_SECRET:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      # only for Miis by PNID
+      NNID_CLIENT_ID: ${NNID_CLIENT_ID:-}
+      NNID_CLIENT_SECRET: ${NNID_CLIENT_SECRET:-}
+    volumes:
+      - cache:/app/data/cache
+      - gametdb:/app/data/gametdb
+volumes: { db: {}, cache: {}, gametdb: {} }
