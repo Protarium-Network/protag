@@ -106,8 +106,10 @@ bool parse_play_record(const uint8_t *record, size_t size, Game *game) {
 
     const uint64_t start = read64(record + 0x58);
     const uint64_t last  = read64(record + 0x60);
-    // Games keep moving "last". A channel that only starts homebrew does not.
-    if (start == 0 || last <= start) return false;
+    // Games move "last" for the first time after a minute. A channel that only starts
+    // homebrew never does. Discs start with R or S, and those always count.
+    const bool disc = record[0x68] == 'R' || record[0x68] == 'S';
+    if (start == 0 || last < start || (last == start && !disc)) return false;
 
     memset(game, 0, sizeof(*game));
     memcpy(game->id, record + 0x68, 6);
@@ -210,7 +212,7 @@ bool build_request(const Server *server, const Game *game, uint32_t now, char *o
         snprintf(host, sizeof(host), "%s:%u", server->host, server->port);
     }
     const int length = snprintf(out, size,
-                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.1\r\n"
+                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.2\r\n"
                                 "Connection: close\r\n\r\n",
                                 path, strchr(path, '?') ? '&' : '?', (unsigned long) ago, host);
     return length > 0 && (size_t) length < size;

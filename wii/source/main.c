@@ -31,6 +31,7 @@
 #define FOLDER "sd:/apps/protag"
 #define STATE_FILE FOLDER "/state.txt"
 #define LOG_FILE FOLDER "/log.txt"
+#define AUTO_LOG_FILE FOLDER "/automatic.txt"
 // The Wii Menu waits for this, so it may not take long.
 #define AUTO_TIMEOUT_MS 20000
 #define MANUAL_TIMEOUT_MS 45000
@@ -75,10 +76,10 @@ static void write_file(const char *path, const char *text) {
     fclose(file);
 }
 
-static void save(void) {
+static void save(const char *log) {
     char text[1024];
     if (write_state(&sState, text, sizeof(text)) >= 0) write_file(STATE_FILE, text);
-    write_file(LOG_FILE, sLog);
+    write_file(log, sLog);
 }
 
 static bool load_server(void) {
@@ -89,18 +90,43 @@ static bool load_server(void) {
     return false;
 }
 
+// Also says in the log what was there: without a game nothing is shown, and then nobody
+// can tell whether the program ran.
 static bool read_play_record(Game *game) {
     static uint8_t record[0x80] ATTRIBUTE_ALIGN(32);
     static const char path[] ATTRIBUTE_ALIGN(32) = "/title/00000001/00000002/data/play_rec.dat";
-    if (ISFS_Initialize() < 0) return false;
+    char text[128];
+    snprintf(text, sizeof(text), "Started by Priiloader, IOS %d", (int) IOS_GetVersion());
+    note(text);
+
     s32 got      = -1;
-    const s32 fd = ISFS_Open(path, ISFS_OPEN_READ);
+    const s32 fd = ISFS_Initialize() < 0 ? -1 : ISFS_Open(path, ISFS_OPEN_READ);
     if (fd >= 0) {
         got = ISFS_Read(fd, record, sizeof(record));
         ISFS_Close(fd);
     }
     ISFS_Deinitialize();
-    return got == sizeof(record) && parse_play_record(record, sizeof(record), game);
+    if (got != sizeof(record)) {
+        snprintf(text, sizeof(text), "No play record (open %d, read %d)", (int) fd, (int) got);
+        note(text);
+        return false;
+    }
+    if (parse_play_record(record, sizeof(record), game)) return true;
+
+    char id[7] = {0};
+    for (int i = 0; i < 6; i++) {
+        const char c = (char) record[0x68 + i];
+        id[i]        = c >= ' ' && c < 0x7F ? c : '.';
+    }
+    const u32 *words = (const u32 *) record;
+    u32 sum          = 0;
+    for (int i = 1; i < 0x20; i++) sum += words[i];
+    const s64 start = *(const s64 *) (record + 0x58);
+    const s64 last  = *(const s64 *) (record + 0x60);
+    snprintf(text, sizeof(text), "No game in the play record (ID %s, sum %s, played %d s)", id,
+             sum == words[0] ? "right" : "wrong", (int) ((last - start) / 60750000));
+    note(text);
+    return false;
 }
 
 static bool wait_for(s32 sock, u32 events) {
@@ -224,26 +250,45 @@ static void go_to_wii_menu(void) {
 
 static void run_automatic(void) {
     Game game;
-    if (read_play_record(&game) && fatMountSimple("sd", &__io_wiisd)) {
-        static char text[1024];
-        if (!read_file(STATE_FILE, text, sizeof(text))) text[0] = '\0';
-        parse_state(text, &sState);
-        if (queue_game(&sState, &game)) {
-            snprintf(text, sizeof(text), "Played: %s", game.id);
-            note(text);
-            // First on the card, so the game is not lost when the console is turned off now.
-            save();
-            if (!load_server()) {
-                note("No Wiinnertag.xml with an http address and a key");
-                save();
-            } else {
-                start_video();
-                printf("\n\n  ProTag: adding %s to your tag...\n", game.id);
-                if (send_with_timeout(AUTO_TIMEOUT_MS)) save();
+    const bool played = read_play_record(&game);
+
+    bool card = false;
+    for (int i = 0; i < 10 && !card; i++) {
+        card = fatMountSimple("sd", &__io_wiisd);
+        if (!card) usleep(200000);
+    }
+    if (!card) {
+        start_video();
+        printf("\n\n  ProTag: the SD card cannot be read.\n");
+        sleep(3);
+        go_to_wii_menu();
+    }
+
+    static char text[1024];
+    if (!read_file(STATE_FILE, text, sizeof(text))) text[0] = '\0';
+    parse_state(text, &sState);
+    if (played && queue_game(&sState, &game)) {
+        snprintf(text, sizeof(text), "Played: %s", game.id);
+        note(text);
+        // First on the card, so the game is not lost when the console is turned off now.
+        save(AUTO_LOG_FILE);
+        if (!load_server()) {
+            note("No Wiinnertag.xml with an http address and a key");
+        } else {
+            start_video();
+            printf("\n\n  ProTag: adding %s to your tag...\n", game.id);
+            if (!send_with_timeout(AUTO_TIMEOUT_MS)) {
+                // The queue is still in use, and it was saved above
+                write_file(AUTO_LOG_FILE, sLog);
+                fatUnmount("sd");
+                go_to_wii_menu();
             }
         }
-        fatUnmount("sd");
+    } else if (played) {
+        note("This game was sent before");
     }
+    save(AUTO_LOG_FILE);
+    fatUnmount("sd");
     go_to_wii_menu();
 }
 
@@ -300,7 +345,7 @@ static void run_manual(void) {
     start_video();
     PAD_Init();
     WPAD_Init();
-    printf("\n\n  ProTag Wii 1.1\n\n");
+    printf("\n\n  ProTag Wii 1.2\n\n");
 
     static char text[1024];
     const bool card = fatMountSimple("sd", &__io_wiisd);
@@ -315,6 +360,11 @@ static void run_manual(void) {
         printf("  Server: %s\n", sServer.host);
         if (sState.sent.id[0]) printf("  Last game added: %s\n", sState.sent.id);
         if (sState.count > 0) printf("  Games waiting: %d\n", sState.count);
+        if (read_file(AUTO_LOG_FILE, text, sizeof(text))) {
+            printf("\n  Last automatic start:\n%s", text);
+        } else {
+            printf("\n  Priiloader has not started it yet.\n");
+        }
         printf("\n  To add games by themselves, install this program in Priiloader:\n"
                "  Load/Install File > ProTag Wii (press A), then Settings:\n"
                "  Return to: Installed File. Leave Autoboot on System Menu.\n");
@@ -341,7 +391,7 @@ static void run_manual(void) {
             }
             if (error != NULL) {
                 note(error);
-                save();
+                save(LOG_FILE);
                 printf("  %s.\n", error);
             } else {
                 if (add) queue_game(&sState, &game);
@@ -350,7 +400,7 @@ static void run_manual(void) {
                     printf("  %s. Start ProTag again to retry.\n", sMessage);
                     break;
                 }
-                save();
+                save(LOG_FILE);
                 printf("  %s.\n", sMessage);
             }
         }

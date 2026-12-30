@@ -31,6 +31,9 @@ int main(void) {
     r[0]++; CHECK(!parse_play_record(r, sizeof(r), &g)); // what the Homebrew Channel does
     make_record(r, "WRUE", start, start + 1); CHECK(parse_play_record(r, sizeof(r), &g) && !strcmp(g.id, "WRUE"));
     make_record(r, "WRUE\1\2", start, start + 1); CHECK(parse_play_record(r, sizeof(r), &g) && !strcmp(g.id, "WRUE"));
+    make_record(r, "RMCP01", start, start); CHECK(parse_play_record(r, sizeof(r), &g)); // under a minute
+    make_record(r, "SB4P01", start, start); CHECK(parse_play_record(r, sizeof(r), &g));
+    make_record(r, "RMCP01", start, start - 1); CHECK(!parse_play_record(r, sizeof(r), &g));
     make_record(r, "UNEO", start, start); CHECK(!parse_play_record(r, sizeof(r), &g)); // forwarder
     make_record(r, "HAAA", start, start + 1); CHECK(!parse_play_record(r, sizeof(r), &g));
     make_record(r, "HAFP01", start, start + 1); CHECK(!parse_play_record(r, sizeof(r), &g));
