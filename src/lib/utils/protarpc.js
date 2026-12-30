@@ -20,8 +20,7 @@ async function getPicture(gameId) {
   }
 }
 
-// ProtaRPC shows on Discord what a player is doing now. It skips players it doesn't know.
-export async function tellProtaRPC(user, game, name, playing) {
+async function post(getBody) {
   if (!ENV.PROTARPC_URL || !ENV.PROTARPC_SECRET) {
     return;
   }
@@ -33,19 +32,29 @@ export async function tellProtaRPC(user, game, name, playing) {
         'authorization': `Bearer ${ENV.PROTARPC_SECRET}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        discordId: user.username,
-        game,
-        name: name ?? game,
-        image: playing ? await getPicture(game) : null,
-        playing,
-      }),
+      body: JSON.stringify(await getBody()),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {
-      logger.error({ status: response.status }, 'ProtaRPC refused a game');
+      logger.error({ status: response.status }, 'ProtaRPC refused a message');
     }
   } catch (error) {
     logger.error(error, 'ProtaRPC could not be reached');
   }
+}
+
+// ProtaRPC shows on Discord what a player is doing now. It skips players it doesn't know.
+export function tellProtaRPC(user, game, name, playing) {
+  return post(async () => ({
+    discordId: user.username,
+    game,
+    name: name ?? game,
+    image: playing ? await getPicture(game) : null,
+    playing,
+  }));
+}
+
+// A Wii game that ProtaRPC's plugin started on a Wii U is still running
+export function tellProtaRPCAlive(id) {
+  return post(() => ({ alive: id }));
 }
