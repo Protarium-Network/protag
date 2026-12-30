@@ -7,7 +7,6 @@
 // From the Homebrew Channel it checks the set-up and can add the disc that is in the drive.
 //
 // SPDX-License-Identifier: AGPL-3.0-only
-#include <di/di.h>
 #include <fat.h>
 #include <gccore.h>
 #include <malloc.h>
@@ -248,27 +247,60 @@ static void run_automatic(void) {
     go_to_wii_menu();
 }
 
-static bool read_disc(Game *game) {
-    if (DI_GetStatus() & DVD_NO_DISC) return false;
-    static u64 id ATTRIBUTE_ALIGN(32);
-    DI_Mount();
-    for (int i = 0; i < 100 && (DI_GetStatus() & DVD_INIT); i++) usleep(50000);
-    if (!(DI_GetStatus() & DVD_READY) || DI_ReadDiscID(&id) < 0) return false;
+// Talks to the drive like a game does, https://wiibrew.org/wiki//dev/di. libdi only works
+// with extra rights.
+static int drive_command(int fd, u32 command, u32 value, u32 *out) {
+    static u32 in[8] ATTRIBUTE_ALIGN(32);
+    memset(in, 0, sizeof(in));
+    if (out != NULL) memset(out, 0, 32);
+    in[0] = command << 24;
+    in[1] = value;
+    return IOS_Ioctl(fd, command, in, sizeof(in), out, out != NULL ? 32 : 0);
+}
+
+// Returns NULL when it worked, otherwise what went wrong.
+static const char *read_disc(Game *game) {
+    static char path[] ATTRIBUTE_ALIGN(32) = "/dev/di";
+    static u32 out[8] ATTRIBUTE_ALIGN(32);
+    static char error[96];
+
+    const int fd = IOS_Open(path, 0);
+    if (fd < 0) {
+        snprintf(error, sizeof(error), "The disc drive cannot be opened (%d)", fd);
+        return error;
+    }
+
+    const int cover   = drive_command(fd, 0x88, 0, out);
+    const u32 status  = out[0];
+    const int restart = drive_command(fd, 0x8A, 1, NULL);
+    int read          = 0;
+    // The drive needs a few seconds to start
+    for (int i = 0; i < 20; i++) {
+        read = drive_command(fd, 0x70, 0, out);
+        if (read == 1) break;
+        usleep(500000);
+    }
+    IOS_Close(fd);
+
     memset(game, 0, sizeof(*game));
-    memcpy(game->id, &id, 6);
+    memcpy(game->id, out, 6);
     game->start = (uint32_t) time(NULL);
+    bool valid  = read == 1;
     for (int i = 0; i < 6; i++) {
         const char c = game->id[i];
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) valid = false;
     }
-    return true;
+    if (valid) return NULL;
+    snprintf(error, sizeof(error), "No Wii or GameCube disc could be read (cover %d/%x, reset %d, read %d)",
+             cover, (unsigned) status, restart, read);
+    return error;
 }
 
 static void run_manual(void) {
     start_video();
     PAD_Init();
     WPAD_Init();
-    printf("\n\n  ProTag Wii 1.0\n\n");
+    printf("\n\n  ProTag Wii 1.1\n\n");
 
     static char text[1024];
     const bool card = fatMountSimple("sd", &__io_wiisd);
@@ -285,7 +317,7 @@ static void run_manual(void) {
         if (sState.count > 0) printf("  Games waiting: %d\n", sState.count);
         printf("\n  To add games by themselves, install this program in Priiloader:\n"
                "  Load/Install File > ProTag Wii (press A), then Settings:\n"
-               "  Autoboot and Return to: Installed File.\n");
+               "  Return to: Installed File. Leave Autoboot on System Menu.\n");
         printf("\n  A: add the disc in the drive");
         if (sState.count > 0) printf("    B: send the waiting games");
     }
@@ -302,8 +334,15 @@ static void run_manual(void) {
         const bool rest = (wii & (WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B)) || (cube & PAD_BUTTON_B);
         if (ready && (add || (rest && sState.count > 0))) {
             Game game;
-            if (add && !read_disc(&game)) {
-                printf("  There is no Wii or GameCube disc in the drive.\n");
+            const char *error = NULL;
+            if (add) {
+                printf("  Reading the disc...\n");
+                error = read_disc(&game);
+            }
+            if (error != NULL) {
+                note(error);
+                save();
+                printf("  %s.\n", error);
             } else {
                 if (add) queue_game(&sState, &game);
                 printf("  Sending %s...\n", add ? game.id : "the waiting games");
@@ -328,9 +367,7 @@ int main(int argc, char **argv) {
     if (automatic) {
         run_automatic();
     } else {
-        DI_Init();
         run_manual();
-        DI_Close();
     }
     return 0;
 }

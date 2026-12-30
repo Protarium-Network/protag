@@ -15,7 +15,7 @@ boot.dol: $(BUILD)/protag.elf
 	elf2dol $< $@
 
 $(BUILD)/protag.elf: $(OFILES)
-	$(CC) $(OFILES) $(LDFLAGS) -lwiiuse -lbte -ldi -lfat -logc -lm -o $@
+	$(CC) $(OFILES) $(LDFLAGS) -lwiiuse -lbte -lfat -logc -lm -o $@
 
 $(BUILD)/%.o: source/%.c source/protag.h
 	@mkdir -p $(BUILD)

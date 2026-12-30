@@ -210,7 +210,7 @@ bool build_request(const Server *server, const Game *game, uint32_t now, char *o
         snprintf(host, sizeof(host), "%s:%u", server->host, server->port);
     }
     const int length = snprintf(out, size,
-                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.0\r\n"
+                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.1\r\n"
                                 "Connection: close\r\n\r\n",
                                 path, strchr(path, '?') ? '&' : '?', (unsigned long) ago, host);
     return length > 0 && (size_t) length < size;

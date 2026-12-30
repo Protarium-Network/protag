@@ -152,8 +152,8 @@ function IndexPage({ userCount, playCount, randomUsers }) {
                   0.10 or newer. It opens by itself after you install it, and
                   later when you hold Reset while the Wii starts. Open
                   Load/Install File, select ProTag Wii and press A. In Settings,
-                  set Autoboot and Return to both to Installed File. Your tag
-                  changes when you go back to the Wii Menu.
+                  set Return to to Installed File and leave Autoboot on System
+                  Menu. Your tag changes when you go back to the Wii Menu.
                 </p>
                 <p>
                   <strong>RiftWii:</strong> nothing to set, for discs, USB, SD
