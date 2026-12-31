@@ -48,7 +48,8 @@ async function passOnAlive(alive, app, response) {
   }
 
   try {
-    await aliveLimiter.check(response, 6, alive);
+    // Every half minute, and at once when another app starts
+    await aliveLimiter.check(response, 12, alive);
   } catch {
     return response
       .status(HTTP_CODE.TOO_MANY_REQUESTS)
