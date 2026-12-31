@@ -3,6 +3,7 @@
 
 const NXAPI_SWITCH_2 = "1358060657957928970"; // name: "Nintendo Switch 2", game in details
 const AZAHAR = "1345366770436800533"; // name: "Azahar Emulator", game in state
+const SWITCH_RPC = "1249119754522857616"; // github.com/llsc12/SwitchRPC, name: game
 const REEF_RPC = "1548974295991197706"; // name: game
 // Not games: these only mention the Nintendo Switch in their texts
 const IGNORED_APPLICATIONS = new Set(["463151177836658699", "463097721130188830"]);
@@ -101,6 +102,7 @@ export function detectGame(activity, options = {}) {
     // The activity is named after the game
     if (
         appId === REEF_RPC ||
+        appId === SWITCH_RPC ||
         / \| RPC by Reef$/.test(largeText) ||
         /\bnxapi\b/i.test(largeText) ||
         options.switchApplicationIds?.has(appId)

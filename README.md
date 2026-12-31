@@ -33,7 +33,7 @@ The Wii channel download also needs [Sharpii](https://github.com/TheShadowEevee/
 
 A Discord bot can add games without knowing the players' keys. It sends `bot.<Discord ID>.<signature>` as the key, where the signature is the hex HMAC-SHA256 of the Discord ID with `BOT_SECRET`.
 
-`bot/` has the part of our bot that finds the game in a Discord activity: 3DS Presence, Azahar, Citra, Dolphin, Cemu, the Switch emulators and nxapi. Test it with `node --test` in that folder.
+`bot/` has the part of our bot that finds the game in a Discord activity: 3DS Presence, Azahar, Citra, Dolphin, Cemu, the Switch emulators, nxapi, Reef and SwitchRPC. Test it with `node --test` in that folder.
 
 ## Wii
 

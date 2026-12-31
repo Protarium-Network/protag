@@ -43,3 +43,11 @@ test('Reef (reefpresence.app)', () => {
   assert.equal(reef('Sonic The Hedgehog 2', 'SEGA Genesis\u2122 \u2013 Nintendo Classics'), 'SEGA Mega Drive - Nintendo Switch Online');
   assert.equal(reef('Online', 'Nintendo Switch', { smallText: 'Katsu | RPC by Reef' }), undefined);
 });
+
+test('SwitchRPC', () => {
+  const activity = { name: 'Mario Kart 8 Deluxe', state: 'Nintendo Switch' };
+  assert.deepEqual(detectGame({ ...activity, applicationId: '1249119754522857616' }), {
+    platform: 'Switch', path: 'switch', game: 'Mario Kart 8 Deluxe', params: { gameName: 'Mario Kart 8 Deluxe' },
+  });
+  assert.equal(detectGame(activity), null);
+});
