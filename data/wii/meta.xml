@@ -2,7 +2,7 @@
 <app version="1">
   <name>ProTag Wii</name>
   <coder>Protarium Network</coder>
-  <version>1.3</version>
+  <version>1.4</version>
   <release_date>20261231000000</release_date>
   <short_description>Adds the games you play to your Protag</short_description>
   <long_description>Install this in Priiloader and every disc or channel you play from the Wii Menu is added to your Protag.

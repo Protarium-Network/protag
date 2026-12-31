@@ -249,6 +249,10 @@ static void go_to_wii_menu(void) {
 }
 
 static void run_automatic(void) {
+    // Also when nothing is shown: libogc turns the picture black before it starts the Wii Menu, and
+    // without this that reads from address 0. The console then stays on a black screen.
+    VIDEO_Init();
+
     Game game;
     const bool played = read_play_record(&game);
 
@@ -345,7 +349,7 @@ static void run_manual(void) {
     start_video();
     PAD_Init();
     WPAD_Init();
-    printf("\n\n  ProTag Wii 1.3\n\n");
+    printf("\n\n  ProTag Wii 1.4\n\n");
 
     static char text[1024];
     const bool card = fatMountSimple("sd", &__io_wiisd);
