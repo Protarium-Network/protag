@@ -54,7 +54,7 @@ export function tellProtaRPC(user, game, name, playing) {
   }));
 }
 
-// A Wii game that ProtaRPC's plugin started on a Wii U is still running
-export function tellProtaRPCAlive(id) {
-  return post(() => ({ alive: id }));
+// A Wii game that ProtaRPC's plugin started on a Wii U is still running, or a homebrew app
+export function tellProtaRPCAlive(id, app) {
+  return post(() => ({ alive: id, app }));
 }
