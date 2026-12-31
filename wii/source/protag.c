@@ -97,6 +97,13 @@ static bool valid_id(const char *id) {
     return true;
 }
 
+// The first letter of what Nintendo released: discs, WiiWare, Virtual Console and channels. A USB
+// loader's own channel has another one, such as UNEO of USB Loader GX. A game that is started from
+// there keeps the ID of that channel in the play record. The loader reports the game itself.
+static bool is_released(const char *id) {
+    return strlen(id) != 4 || strchr("CEFHJLMNPQRSWX", id[0]) != NULL;
+}
+
 bool parse_play_record(const uint8_t *record, size_t size, Game *game) {
     if (size < RECORD_SIZE) return false;
     uint32_t sum = 0;
@@ -118,7 +125,7 @@ bool parse_play_record(const uint8_t *record, size_t size, Game *game) {
         if (!valid_id(game->id)) return false;
     }
     // HA..: Mii Channel, Shop, Photo Channel and so on.
-    if (strncmp(game->id, "HA", 2) == 0) return false;
+    if (strncmp(game->id, "HA", 2) == 0 || !is_released(game->id)) return false;
 
     game->start = (uint32_t) (start / TICKS_PER_SECOND + SECONDS_TO_2000);
     return true;
@@ -212,7 +219,7 @@ bool build_request(const Server *server, const Game *game, uint32_t now, char *o
         snprintf(host, sizeof(host), "%s:%u", server->host, server->port);
     }
     const int length = snprintf(out, size,
-                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.2\r\n"
+                                "GET %s%cstarted=%lu HTTP/1.1\r\nHost: %s\r\nUser-Agent: ProTagWii/1.3\r\n"
                                 "Connection: close\r\n\r\n",
                                 path, strchr(path, '?') ? '&' : '?', (unsigned long) ago, host);
     return length > 0 && (size_t) length < size;

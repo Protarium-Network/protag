@@ -35,7 +35,7 @@ A Discord bot can add games without knowing the players' keys. It sends `bot.<Di
 
 ## Wii
 
-RiftWii, USB Loader GX and WiiFlow add games themselves with the player's key. For discs and channels from the Wii Menu there is ProTag Wii, in `wii/`. Priiloader starts it when the player is back at the Wii Menu. It reads the ID in the play record that the Wii Menu keeps for the message board, sends it, and opens the Wii Menu. Without internet the game waits on the SD card for the next time. A game that a USB loader already added is not counted twice.
+RiftWii, USB Loader GX and WiiFlow add games themselves with the player's key. For discs and channels from the Wii Menu there is ProTag Wii, in `wii/`. Priiloader starts it when the player is back at the Wii Menu. It reads the ID in the play record that the Wii Menu keeps for the message board, sends it, and opens the Wii Menu. Without internet the game waits on the SD card for the next time. A game that a USB loader already added is not counted twice, and the channel of the loader itself is left out.
 
 `/protag-wii.zip` gives a signed-in player everything for the SD card, with their key filled in.
 
