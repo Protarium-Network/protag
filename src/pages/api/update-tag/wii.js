@@ -36,11 +36,13 @@ const isLoaderChannel = (game) => /^[^cefhjl-np-swx]...$/i.test(game);
  * From a Wii, after playing (seconds since the start): /wii?key=dev&game=RSBP01&started=1800
  * From a Wii game on a Wii U with ProtaRPC, every 30 seconds: /wii?alive=<ID of ProtaRPC's plugin>
  * From homebrew or the Wii Menu there, with its folder or title ID: &app=usbloader_gx or &app=@00000002
+ * From a game in Wii mode there, with the ID of a disc or channel: &id=RSBP01 or &id=NALP
  */
-async function passOnAlive(alive, app, response) {
+async function passOnAlive({ alive, app, id }, response) {
   if (
     !/^[\da-f]{32}$/.test(alive) ||
-    (app !== undefined && !/^(?:\?|@?[\w.-]{1,40})$/.test(app))
+    (app !== undefined && !/^(?:\?|@?[\w.-]{1,40})$/.test(app)) ||
+    (id !== undefined && !/^[\dA-Z]{4}(?:[\dA-Z]{2})?$/.test(id))
   ) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)
@@ -56,16 +58,16 @@ async function passOnAlive(alive, app, response) {
       .json({ error: 'Rate limit exceeded' });
   }
 
-  tellProtaRPCAlive(alive, app);
+  tellProtaRPCAlive(alive, app, id);
   return response.status(HTTP_CODE.OK).send();
 }
 
 async function addWiiGame(request, response) {
-  const { alive, app, key, started } = request.query;
+  const { alive, key, started } = request.query;
   let { game } = request.query;
 
   if (alive !== undefined) {
-    return passOnAlive(alive, app, response);
+    return passOnAlive(request.query, response);
   }
 
   if (

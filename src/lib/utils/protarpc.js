@@ -4,6 +4,7 @@ import CONSOLE from '@/lib/constants/console';
 import COVER_TYPE from '@/lib/constants/coverType';
 import logger from '@/lib/logger';
 import { getCover, getGameRegion } from '@/lib/riitag/cover';
+import { getWiiGameName, resolveWiiGameId } from '@/lib/utils/riitagUtils';
 
 // Discord shows a square, so the disc fits best
 async function getPicture(gameId) {
@@ -54,7 +55,24 @@ export function tellProtaRPC(user, game, name, playing) {
   }));
 }
 
-// A Wii game that ProtaRPC's plugin started on a Wii U is still running, or a homebrew app
-export function tellProtaRPCAlive(id, app) {
-  return post(() => ({ alive: id, app }));
+// A Wii game that ProtaRPC's plugin started on a Wii U is still running, or a homebrew app.
+// Nothing else reports what the Wii Menu starts, so the console sends the ID of that game.
+export function tellProtaRPCAlive(id, app, gameId) {
+  return post(async () => {
+    if (!gameId || app !== undefined) {
+      return { alive: id, app };
+    }
+
+    const game = await resolveWiiGameId(gameId);
+    const name = await getWiiGameName(game);
+    return name
+      ? {
+          alive: id,
+          game,
+          name,
+          // Channels have no disc
+          image: game.length === 6 ? await getPicture(game) : null,
+        }
+      : { alive: id };
+  });
 }
