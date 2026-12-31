@@ -99,6 +99,39 @@ async function getDatabase() {
   return cache.database;
 }
 
+// Switch 2 games, which GameTDB doesn't have. Made by scripts/build-switch2.py
+let switch2Cache = null;
+
+async function getSwitch2Database() {
+  if (!switch2Cache) {
+    switch2Cache = fs.promises
+      .readFile(path.resolve(DATA.IDS, 'switch2.json'), 'utf8')
+      .then((text) => {
+        const games = JSON.parse(text);
+        const names = new Map();
+        for (const [gameId, game] of Object.entries(games)) {
+          for (const name of game.names) {
+            addName(names, normalizeGameName(name), gameId);
+          }
+        }
+        return { games, names };
+      });
+    switch2Cache.catch(() => {
+      switch2Cache = null; // try again next time
+    });
+  }
+
+  return switch2Cache;
+}
+
+/**
+ * Returns a Switch 2 game ({ name, box, icon }), or null for other IDs.
+ */
+export async function getSwitch2Game(gameId) {
+  const { games } = await getSwitch2Database();
+  return Object.hasOwn(games, gameId) ? games[gameId] : null;
+}
+
 /**
  * Returns the regions of a Switch game, e.g. ['USA', 'EUR'], or null.
  */
@@ -117,7 +150,15 @@ export async function getSwitchGameIds(gameName) {
     return exactNames.get(gameName);
   }
 
-  // "Nintendo Switch 2 Edition" games are the Switch game with an upgrade
+  const switch2 = await getSwitch2Database();
+  const fullName = normalizeGameName(gameName);
+  const switch2Ids = switch2.names.get(fullName);
+  // A game with the same name on both consoles stays the Switch one
+  if (switch2Ids && !names.has(fullName)) {
+    return switch2Ids;
+  }
+
+  // Other "Nintendo Switch 2 Edition" games are the Switch game with an upgrade
   const variants = [
     gameName,
     gameName.replace(/\s*[:–—-]?\s*nintendo switch(™)? 2 edition\b.*$/i, ''),

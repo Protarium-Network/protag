@@ -57,6 +57,6 @@ With `PROTARPC_URL` and `PROTARPC_SECRET` in `.env`, Protag tells [ProtaRPC](htt
 
 Protag is a modified version of [RiiTag-Next by t0g3pii](https://github.com/t0g3pii/RiiTag-Next), a fork of [RiiTag-Next by RiiConnect24](https://github.com/RiiConnect24/RiiTag-Next). Protarium changed it in December 2026: new design and name, Docker setup, bot access, and security and privacy fixes. The people who made RiiTag are on the site's Credits page.
 
-Covers come from [GameTDB](https://www.gametdb.com/). This is a fan project, not affiliated with Nintendo.
+Covers come from [GameTDB](https://www.gametdb.com/). It has no Switch 2 games: their names and icons come from [titledb](https://github.com/blawar/titledb) and their box art from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com/). `scripts/build-switch2.py` updates that list, `data/ids/switch2.json`. This is a fan project, not affiliated with Nintendo.
 
 AGPL-3.0, see `LICENSE`.

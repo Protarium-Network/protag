@@ -4,7 +4,8 @@ import CONSOLE from '@/lib/constants/console';
 import { CACHE } from '@/lib/constants/filePaths';
 import { exists, saveFile } from '@/lib/utils/fileUtils';
 import logger from '@/lib/logger';
-import { getSwitchGameRegions } from '@/lib/utils/switchTdb';
+import { getSwitch2Cover } from '@/lib/riitag/switch2Cover';
+import { getSwitch2Game, getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
 function getCoverUrl(gameConsole, coverType, region, gameId, extension) {
   return `https://art.gametdb.com/${gameConsole}/${coverType}/${region}/${gameId}.${extension}`;
@@ -231,6 +232,13 @@ export async function getCover(gameConsole, coverType, gameId, region) {
     } else if (coverType === COVER_TYPE.DISC) {
       // 3DS and Switch have no discs obviously
       coverType = COVER_TYPE.CART;
+    }
+  }
+
+  if (gameConsole === CONSOLE.SWITCH) {
+    const switch2Game = await getSwitch2Game(gameId.toUpperCase());
+    if (switch2Game) {
+      return getSwitch2Cover(coverType, gameId.toUpperCase(), switch2Game);
     }
   }
 

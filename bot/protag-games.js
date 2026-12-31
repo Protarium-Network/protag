@@ -13,9 +13,9 @@ const CLASSICS = /\W*\s[-\u2013\u2014]\s*Nintendo (?:Classics|Switch Online)\b/;
 
 const clean = text => (text || "").replace(/\s+/g, " ").trim();
 
-// The Switch database has the older names of these apps, except for the Virtual Boy
+// The Switch database has the older names of these apps, except for the newest ones
 function classicsApp(text) {
-    if (text.startsWith("Virtual Boy")) return text;
+    if (/^(Virtual Boy|Nintendo GameCube)/.test(text)) return text;
     return text.replace(CLASSICS, " - Nintendo Switch Online").replace(/^SEGA Genesis/i, "SEGA Mega Drive");
 }
 

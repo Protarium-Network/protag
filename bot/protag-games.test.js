@@ -39,6 +39,7 @@ test('Reef (reefpresence.app)', () => {
   assert.equal(reef('Super Mario 64', 'Nintendo 64\u2122 \u2013 Nintendo Classics'), 'Nintendo 64 - Nintendo Switch Online');
   assert.equal(reef('Super Nintendo Entertainment System - Nintendo Switch Online', null), 'Super Nintendo Entertainment System - Nintendo Switch Online');
   assert.equal(reef('Mario Clash', 'Virtual Boy \u2013 Nintendo Classics'), 'Virtual Boy \u2013 Nintendo Classics');
+  assert.equal(reef('F-Zero GX', 'Nintendo GameCube\u2122 \u2013 Nintendo Classics'), 'Nintendo GameCube\u2122 \u2013 Nintendo Classics');
   assert.equal(reef('Sonic The Hedgehog 2', 'SEGA Genesis\u2122 \u2013 Nintendo Classics'), 'SEGA Mega Drive - Nintendo Switch Online');
   assert.equal(reef('Online', 'Nintendo Switch', { smallText: 'Katsu | RPC by Reef' }), undefined);
 });

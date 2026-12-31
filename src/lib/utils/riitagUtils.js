@@ -4,7 +4,11 @@ import readline from 'node:readline';
 import prisma from '@/lib/db';
 import { DATA } from '@/lib/constants/filePaths';
 import { exists } from '@/lib/utils/fileUtils';
-import { getSwitchGameIds, getSwitchGameRegions } from '@/lib/utils/switchTdb';
+import {
+  getSwitch2Game,
+  getSwitchGameIds,
+  getSwitchGameRegions,
+} from '@/lib/utils/switchTdb';
 
 const removePunctuation = (key) =>
   key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
@@ -83,7 +87,10 @@ export async function resolveWiiGameId(gameId) {
 }
 
 export async function getSwitchGameName(gameId) {
-  return getGameNameFromTitlesTxt('switchtdb.txt', gameId);
+  const switch2Game = await getSwitch2Game(gameId);
+  return (
+    switch2Game?.name ?? getGameNameFromTitlesTxt('switchtdb.txt', gameId)
+  );
 }
 
 export async function get3DSGameName(gameId) {

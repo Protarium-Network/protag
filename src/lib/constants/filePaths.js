@@ -24,6 +24,7 @@ export const PUBLIC = Object.freeze({
   GUEST_MIIS: path.resolve(IMG_PATH, 'miis', 'guests'),
   OVERLAY_IMAGE: path.resolve(IMG_PATH, 'overlay'),
   NOCOVER: path.resolve(PUBLIC_PATH, 'nocover.png'),
+  SWITCH2: path.resolve(IMG_PATH, 'switch2'),
   UNKNOWN_MII: path.resolve(IMG_PATH, 'miis', 'guests', 'unknown.png'),
 });
 
