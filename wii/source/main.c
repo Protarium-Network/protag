@@ -345,7 +345,7 @@ static void run_manual(void) {
     start_video();
     PAD_Init();
     WPAD_Init();
-    printf("\n\n  ProTag Wii 1.2\n\n");
+    printf("\n\n  ProTag Wii 1.3\n\n");
 
     static char text[1024];
     const bool card = fatMountSimple("sd", &__io_wiisd);

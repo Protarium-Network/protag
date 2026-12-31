@@ -25,6 +25,12 @@ const aliveLimiter = rateLimit({
   uniqueTokenPerInterval: 500,
 });
 
+/* The Wii Menu only knows the channel it started. When that is a USB loader, such as UNEO of
+ * USB Loader GX, it is not a game, and the loader has reported the game itself. What Nintendo
+ * released starts with one of these letters. ProTag Wii 1.3 already skips the others.
+ */
+const isLoaderChannel = (game) => /^[^cefhjl-np-swx]...$/i.test(game);
+
 /* Endpoint example:
  * /wii?key=dev&game=RSBP01
  * From a Wii, after playing (seconds since the start): /wii?key=dev&game=RSBP01&started=1800
@@ -61,7 +67,8 @@ async function addWiiGame(request, response) {
     isBlank(key) ||
     isBlank(game) ||
     !/^[\da-z]{4,6}$/i.test(game) ||
-    (started !== undefined && !/^\d{1,9}$/.test(started))
+    (started !== undefined &&
+      (!/^\d{1,9}$/.test(started) || isLoaderChannel(game)))
   ) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)

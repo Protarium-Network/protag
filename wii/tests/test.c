@@ -35,6 +35,14 @@ int main(void) {
     make_record(r, "SB4P01", start, start); CHECK(parse_play_record(r, sizeof(r), &g));
     make_record(r, "RMCP01", start, start - 1); CHECK(!parse_play_record(r, sizeof(r), &g));
     make_record(r, "UNEO", start, start); CHECK(!parse_play_record(r, sizeof(r), &g)); // forwarder
+    // The game that a loader started moves the time of the loader's channel
+    make_record(r, "UNEO", start, start + 3600 * tick); CHECK(!parse_play_record(r, sizeof(r), &g));
+    make_record(r, "DWFA", start, start + 3600 * tick); CHECK(!parse_play_record(r, sizeof(r), &g));
+    for (const char *c = "CEFJLMNPQRSWX"; *c; c++) {
+        char id[] = "?ABP"; id[0] = *c;
+        make_record(r, id, start, start + 3600 * tick); CHECK(parse_play_record(r, sizeof(r), &g) && !strcmp(g.id, id));
+    }
+    make_record(r, "DABP01", start, start + 60 * tick); CHECK(parse_play_record(r, sizeof(r), &g)); // a demo disc
     make_record(r, "HAAA", start, start + 1); CHECK(!parse_play_record(r, sizeof(r), &g));
     make_record(r, "HAFP01", start, start + 1); CHECK(!parse_play_record(r, sizeof(r), &g));
     make_record(r, "", start, start + 1); CHECK(!parse_play_record(r, sizeof(r), &g));
