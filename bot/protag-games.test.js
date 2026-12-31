@@ -30,3 +30,15 @@ test('others as before', () => {
   assert.equal(detectGame({ name: 'citra', state: 'Baz' }).game, 'Baz');
   assert.equal(detectGame({ name: 'Nintendo Switch', details: 'Playing Zelda' }).path, 'switch');
 });
+
+test('Reef (reefpresence.app)', () => {
+  const reef = (name, details, assets = { largeText: `${name} | RPC by Reef` }) =>
+    detectGame({ name, details, state: 'Nintendo Switch 2', applicationId: '1548974295991197706', assets })?.params.gameName;
+  assert.equal(reef('Splatoon 3', 'Turf War'), 'Splatoon 3');
+  assert.equal(reef('Mario Kart World', 'Played for 5 hours or more'), 'Mario Kart World');
+  assert.equal(reef('Super Mario 64', 'Nintendo 64\u2122 \u2013 Nintendo Classics'), 'Nintendo 64 - Nintendo Switch Online');
+  assert.equal(reef('Super Nintendo Entertainment System - Nintendo Switch Online', null), 'Super Nintendo Entertainment System - Nintendo Switch Online');
+  assert.equal(reef('Mario Clash', 'Virtual Boy \u2013 Nintendo Classics'), 'Virtual Boy \u2013 Nintendo Classics');
+  assert.equal(reef('Sonic The Hedgehog 2', 'SEGA Genesis\u2122 \u2013 Nintendo Classics'), 'SEGA Mega Drive - Nintendo Switch Online');
+  assert.equal(reef('Online', 'Nintendo Switch', { smallText: 'Katsu | RPC by Reef' }), undefined);
+});
