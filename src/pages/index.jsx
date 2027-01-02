@@ -197,9 +197,33 @@ function IndexPage({ userCount, playCount, randomUsers }) {
                     .
                   </li>
                   <li>
-                    Show your game on your Discord profile. Dolphin, Cemu, Citra
-                    and the Switch emulators have a setting for it. For a real
-                    3DS or Switch, use 3DS-RPC or nxapi.
+                    Show your game on your Discord profile:
+                    <ul>
+                      <li>
+                        <strong>3DS:</strong>{' '}
+                        <a href="https://3ds-presence.top">3DS Presence</a> or
+                        3DS-RPC.
+                      </li>
+                      <li>
+                        <strong>Switch and Switch 2:</strong>{' '}
+                        <a href="https://reefpresence.app">Reef</a> or{' '}
+                        <a href="https://github.com/samuelthomas2774/nxapi">
+                          nxapi
+                        </a>
+                        .
+                      </li>
+                      <li>
+                        <strong>Modded Switch:</strong>{' '}
+                        <a href="https://github.com/llsc12/SwitchRPC">
+                          SwitchRPC
+                        </a>
+                        .
+                      </li>
+                      <li>
+                        <strong>Emulators:</strong> Azahar, Citra, Dolphin, Cemu
+                        and the Switch emulators have a setting for it.
+                      </li>
+                    </ul>
                   </li>
                   <li>
                     Our bot sees the game on your profile and updates your tag.
